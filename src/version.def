@@ -1,0 +1,19 @@
+LIBRARY version.dll
+EXPORTS
+  GetFileVersionInfoA = my_GetFileVersionInfoA
+  GetFileVersionInfoByHandle = my_GetFileVersionInfoByHandle
+  GetFileVersionInfoExA = my_GetFileVersionInfoExA
+  GetFileVersionInfoExW = my_GetFileVersionInfoExW
+  GetFileVersionInfoSizeA = my_GetFileVersionInfoSizeA
+  GetFileVersionInfoSizeExA = my_GetFileVersionInfoSizeExA
+  GetFileVersionInfoSizeExW = my_GetFileVersionInfoSizeExW
+  GetFileVersionInfoSizeW = my_GetFileVersionInfoSizeW
+  GetFileVersionInfoW = my_GetFileVersionInfoW
+  VerFindFileA = my_VerFindFileA
+  VerFindFileW = my_VerFindFileW
+  VerInstallFileA = my_VerInstallFileA
+  VerInstallFileW = my_VerInstallFileW
+  VerLanguageNameA = my_VerLanguageNameA
+  VerLanguageNameW = my_VerLanguageNameW
+  VerQueryValueA = my_VerQueryValueA
+  VerQueryValueW = my_VerQueryValueW
