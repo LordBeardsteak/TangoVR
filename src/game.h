@@ -19,6 +19,9 @@ constexpr Hook PadId{0x71C6, 0x212480}, PadOpen{0x15B9F, 0x2114D0}, PadType{0xD5
     PadButton{0x16D01, 0x2112B0}, PadRumble{0x4782, 0x211500}, PadClose{0xA411, 0x2111A0};
 constexpr uint32_t PadAdded = 0x874E0;           // bool (int sdlIndex): the game's own "controller connected" routine
 constexpr uint32_t PadReady = 0xCAD548, PadCount = 0xCAD54C, PadHandles = 0xCAD558, PadIds = 0xCAD5D8, PadTypes = 0xCAD618;
+constexpr Hook DrawGeo{0x5D8A, 0x3EE570};         // (mode, count, type, u16* indices, cache**) one part of a mesh
+// visual effects: (effect, seconds), (effect, renderer), (shape, renderer)
+constexpr Hook FxUpdate{0xDBB6, 0x1B6E60}, FxDraw{0x13840, 0x1B6630}, FxShape{0xF425, 0x1ACA30};
 constexpr Hook LampPoint{0x3698, 0x450C80};       // where the flashlight sits on the body mesh
 constexpr Hook Draw{0x3774, 0xA5C30};            // (int w, int h) record + submit + present + flip slot
 // call sites
@@ -34,6 +37,12 @@ constexpr uint32_t gFov = 0x504F768, gDrawDt = 0x4EB55EC;
 constexpr uint32_t Settings = 0x4EB55F8;         // 24 bytes: MotionBlur,AO,Bloom,Brightness, TAA,FXAA,..,DOF,..,DOF2
 constexpr uint32_t pfnPresent = 0x4715F60;       // Forge function pointer, filled in at start-up
 constexpr uint32_t ForgeQueue = 0x47339C8, ForgeSwap = 0x47353E8;
+// the game's OpenGL-style layer
+constexpr uint32_t GenTextures = 0x3EB480, TexImage = 0x3EB740, DrawArrays = 0x3EC680, MeshPose = 0x454870;
+constexpr uint32_t TexTable = 0x5043060, TexFree = 0x504C090;      // 32 bytes per texture; how many slots are free
+constexpr uint32_t TexBound = 0x504FE38, TexFlags = 0x504FE32;     // current texture; bit 1 = texturing on
+constexpr uint32_t MatState = 0x504FE30, MatLit = 0x3E0F60;        // state copied into every draw (0x144 bytes); (texture*, colour*) sets a plain lit one
+constexpr uint32_t GeoState = 0x504FD20, GeoAgain = 0x504FF61;     // vertex array pointers; "same shape again" for a second pass
 constexpr uint32_t CamSweep = 0x75880;           // int (Area*, {V3 from; pad to 0x20; V3 to}, 0x2188, 0x2000, hit*): the game camera's wall test; hit+0x10 = fraction
 constexpr uint32_t MoveFlags = 0x6CB910;         // u32 per movement state (Jango +0x490): 0x400 = on a ledge, 0x800 = on a ladder
 constexpr uint32_t AreaWalk = 0x78060;           // Area* (V3 *to, V3 *from, Area *start): follow a line through the room portals

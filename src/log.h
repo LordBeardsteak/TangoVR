@@ -13,12 +13,12 @@ static void logf_(const char *fmt, ...) {
     EnterCriticalSection(&g_logcs); WriteFile(g_log, b, (DWORD)n, &w, nullptr); LeaveCriticalSection(&g_logcs);
 }
 // Self-checks: each is logged once per change of state, and shown on the menu's Status page.
-enum Check { C_HOOKS, C_PAD, C_CARD, C_XR, C_SESSION, C_FORMAT, C_FLIP, C_STEREO, C_IMAGES, C_DEPTH, C_CAM, C_HANDS, C_GUNS, C_ALIGN, C_SHOT_L, C_SHOT_R, C_ROOM, C_CROUCH, C_CLIMB, C_TWO, C_TOOL,
+enum Check { C_HOOKS, C_PAD, C_CARD, C_XR, C_SESSION, C_FORMAT, C_FLIP, C_STEREO, C_IMAGES, C_DEPTH, C_CAM, C_HANDS, C_GUNS, C_ALIGN, C_SHOT_L, C_SHOT_R, C_ROOM, C_CROUCH, C_CLIMB, C_TWO, C_TOOL, C_ARMS, C_FLASH,
     NCHECKS };
 static const char *CHECKNAME[NCHECKS] = {"Game hooks", "Virtual gamepad", "Graphics card", "OpenXR runtime", "Headset session", "Image format",
     "Camera axes", "Two eyes rendered", "Eye images not black", "Eyes differ (3D)", "Head camera", "Controllers tracked", "Pistols found",
     "Barrel alignment", "Left gun shot", "Right gun shot",
-    "Room under the head", "Crouching", "Climbing camera", "Two-handed rifle", "Darts and cable",
+    "Room under the head", "Crouching", "Climbing camera", "Two-handed rifle", "Darts and cable", "Arms", "Muzzle flash",
 };
 static int g_check[NCHECKS];                       // 0 not yet, 1 pass, 2 fail
 static char g_checkMsg[NCHECKS][160];

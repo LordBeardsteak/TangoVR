@@ -1,7 +1,8 @@
 // Settings: one table drives the ini file and the in-headset menu.
 #pragma once
 struct Cfg {
-    float stereo = 1, firstPerson = 1, eyeHeight = 1.68f, eyeForward = 0.10f, worldScale = 1, ipdScale = 1, hideBody = 1, followCrouch = 1, crouchDrop = 0.65f, climb3P = 1, climbDist = 2.6f, twoHands = 1, toolAim = 1, toolDot = 1;
+    float stereo = 1, firstPerson = 1, eyeHeight = 1.68f, eyeForward = 0.10f, worldScale = 1, ipdScale = 1, hideBody = 1, followCrouch = 1, crouchDrop = 0.65f, climb3P = 1, climbDist = 2.6f, stickJump = 1, twoHands = 1, toolAim = 1, toolDot = 1;
+    float arms = 1, armX = 0, armY = 0, armZ = 0, flash = 0.35f, flashLight = 0.3f;
     float motionGuns = 1, holdFire = 1, holdRate = 1, aimAssist = 0, aimDots = 1, dotDist = 8, swapHands = 0, autoCal = 1;
     struct Gun { float x = 0, y = 0, z = 0, pitch = 0, yaw = 0, roll = 0; } gun[2] = {{0, 11.25f, 2, 0, -1.5f, 0}, {0, 11.25f, 2, 0, 1.5f, 0}};        // 0 left, 1 right; cm, degrees. Tuned on Quest 3 controllers.
     float snapTurn = 1, snapDeg = 30, smoothSpeed = 120, moveBy = 0, deadzone = 0.15f, vibration = 1;
@@ -56,7 +57,14 @@ static const Item ITEMS[] = {
     B("Shooting", "Guns", "SwapHands", "Swap left and right gun", swapHands),
     B("Shooting", "Guns", "AutoAlign", "Line barrels up automatically", autoCal),
     B("Shooting", "Guns", "Vibration", "Vibration", vibration),
+    B("Shooting", "Arms", "ShowArms", "Show Jango's arms", arms),
+    N("Shooting", "Arms", "X", "Hands right / left", "cm", armX, -10, 10, 0.25f),
+    N("Shooting", "Arms", "Y", "Hands forward / back", "cm", armY, -10, 10, 0.25f),
+    N("Shooting", "Arms", "Z", "Hands up / down", "cm", armZ, -10, 10, 0.25f),
+    N("Shooting", "MuzzleFlash", "Size", "Muzzle flash size (0 = off)", "x", flash, 0, 1, 0.05f),
+    N("Shooting", "MuzzleFlash", "Light", "Muzzle flash light around you", "x", flashLight, 0, 1, 0.05f),
     A("Shooting", "Reset both gun offsets", ACT_RESET_GUNS),
+    B("Movement", "Movement", "StickJumpCrouch", "Right stick up / down: jump, crouch", stickJump),
     B("Movement", "Movement", "SnapTurn", "Snap turning", snapTurn),
     N("Movement", "Movement", "SnapDegrees", "Snap angle", "deg", snapDeg, 10, 90, 5),
     N("Movement", "Movement", "SmoothSpeed", "Smooth turn speed", "deg/s", smoothSpeed, 30, 360, 10),

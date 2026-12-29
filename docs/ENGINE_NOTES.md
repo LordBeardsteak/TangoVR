@@ -133,3 +133,12 @@ after a PC restart.
   CSniperRifle 6D9D48 (two-handed), CWristDart 6DB4C8, CSnare (cable) 6D9928, CFlameThrower 6D21E8, CIdScanner 6D3A38, CCutTorch 6CFA58, CFist 6D1DD8.
 - Muzzle = node (weapon +0xA0) of the weapon's own mesh (+0x90). Forward is minus row 1 on pistols and plus row 1 on big guns.
 - Darts start from a node of Jango's body mesh. The cable starts at BoneWorld(node +0xA0), row 1 forward.
+
+## 16. Added meshes, materials and effects [read, live, sim]
+- Every mesh part ends in 0x3EE570 (stub 0x5D8A): mode, count, type, indices, &buffers + 0x28.
+- The game's OpenGL-style layer: GenTextures 0x3EB480, TexImage 0x3EB740, DrawArrays 0x3EC680; texture table 0x5043060 (32 bytes each, 1024);
+  vertex pointers 0x504FD20; material state 0x504FE30 (0x144 bytes), copied into every draw. Moving geometry is limited to 163,840 vertices a frame.
+- **Hands:** the pistol's material is copied when the game draws it, then the hands are drawn with it. Shiny materials (0x3E1160) draw twice, a mirror
+  pass first and the normal texture over it. Bits 0x1800 at +2 mean "texture picked by reflection"; the hands clear them.
+- **Effects:** VFXEffect vtable 0x6DECC8; update 0x1B6E60 (stub 0xDBB6), draw 0x1B6630 (stub 0x13840), shape draw 0x1ACA30 (stub 0xF425).
+  +0x18 resource, +0x20 matrix, +0x70 light on, +0x74 light colours, +0x98 radius, +0x118 size.

@@ -302,6 +302,9 @@ static bool hideMesh(void *m) {
     if (m == *(void **)(g_f.j + 0x60)) return true;
     uint8_t *pack = *(uint8_t **)(g_f.j + 0x578); return pack && (m == *(void **)(pack + 0x68) || m == *(void **)(pack + 0xB8));
 }
+#include "pistol.h"
+#include "arms.h"
+#include "flash.h"
 // No flashlight. The game would read the lamp from Jango's body mesh, which may never have been drawn (that crashed Test5).
 static bool (*oLampPoint)(void *, float *, float *);
 static bool hkLampPoint(void *, float *, float *) { g<uint8_t>(rva::LampOn) = 0; return false; }
@@ -413,6 +416,7 @@ static void watchWorld() {                           // notes in the log wheneve
 }
 static void hkDraw(int w, int h) {
     noLamp();
+    findPistols();
     if (uint8_t *q = g<uint8_t *>(rva::Queue)) if (g<uint32_t>(rva::Slot) < 2) g_vpeak = std::max(g_vpeak, dq::vcount(q + g<uint32_t>(rva::Slot) * dq::SIZE));
     g_frameNo++; bool st = g_stereoFrame; g_stereoFrame = false; unswap(); hookPresent(); ensurePad();
     void **fq = g<void **>(rva::ForgeQueue); uint8_t *sc = g<uint8_t *>(rva::ForgeSwap);
@@ -430,6 +434,7 @@ static void hkDraw(int w, int h) {
         float P0[16], V0[16], U0[16], fov0 = g<float>(rva::gFov), dt0 = g<float>(rva::gDrawDt); memcpy(P0, &g<float>(rva::gProj), 64); memcpy(V0, &g<float>(rva::gView), 64); memcpy(U0, &g<float>(rva::gUiProj), 64);
         uint8_t *q0 = Q + slot * dq::SIZE, *q1 = Q + (slot ^ 1) * dq::SIZE; float asp = (float)w / h;
         g_icNow = cfg.imageCheck && GetTickCount64() >= g_icAt && !g_ic[0].pending; if (g_icNow) g_icAt = GetTickCount64() + 10000;
+        drawArms(q0);
         saveRecords(q0); bool ok[2]{}; watchWorld();
         for (int e = 0; e < 2; e++) {
             uint8_t *q = e ? q1 : q0; M4 k; eyeMat(e, k); Fov fv = drawFov(e); k = tiltY(k, fv); V3 ep = rot(conj(xr.headQ), rcP(Vx(xr.views[e].pose.position)) - xr.headP);
@@ -472,7 +477,7 @@ static void padState(XINPUT_GAMEPAD &p) {
     }
     Hand l = xr.hand[0], r = xr.hand[1]; bool in3 = g_in3D(); float ax[3]{};
     auto put = [&](int i, float v) { auto &b = BINDS[i]; if (v > 0.5f) p.wButtons |= b.mask; if (b.axis) ax[b.axis] = std::max(ax[b.axis], v); };
-    static bool vert; vert = fabsf(r.sy) > (vert ? 0.45f : 0.6f) && fabsf(r.sy) > fabsf(r.sx) * (vert ? 0.8f : 1.2f); g_stickVert = vert && in3 && cfg.firstPerson;
+    static bool vert; vert = cfg.stickJump && fabsf(r.sy) > (vert ? 0.45f : 0.6f) && fabsf(r.sy) > fabsf(r.sx) * (vert ? 0.8f : 1.2f); g_stickVert = vert && in3 && cfg.firstPerson;
     bool mod = r.grip > 0.6f && !(g_two.owns && g_two.h == 0), twin = in3 && cfg.motionGuns && fp() && g_havePistols;
     static bool bStale; if (!xr.bB) bStale = false; else if (!in3) bStale = true;      // the B that left a menu is not a flashlight press
     if (in3 && cfg.firstPerson) { put(B_A, xr.bA); if (!bStale) put(B_B, xr.bB); } else p.wButtons |= (xr.bA ? 0x1000 : 0) | (xr.bB ? 0x2000 : 0); put(B_X, xr.bX); put(B_Y, xr.bY); offGrip(); put(B_LG, g_two.owns && g_two.h == 1 ? 0 : l.grip); put(B_RG, g_two.owns && g_two.h == 0 ? 0 : r.grip); put(B_MENU, g_menuTap);
@@ -612,6 +617,8 @@ EXPORT int installHooks(uint8_t *base) {
         {rva::CameraApply, (void *)hkCameraApply, (void **)&oCameraApply, "CameraApply"}, {rva::BeginCamera, (void *)hkBeginCamera, (void **)&oBeginCamera, "BeginCamera"},
         {rva::BoneWorld, (void *)hkBoneWorld, (void **)&oBoneWorld, "BoneWorld"}, {rva::AimRedirect, (void *)hkAimRedirect, (void **)&oAimRedirect, "AimRedirect"},
         {rva::DrawMesh, (void *)hkDrawMesh, (void **)&oDrawMesh, "DrawMesh"}, {rva::DrawMeshPass, (void *)hkDrawMeshPass, (void **)&oDrawMeshPass, "DrawMeshPass"}, 
+        {rva::DrawGeo, (void *)hkDrawGeo, (void **)&oDrawGeo, "DrawGeo"},
+        {rva::FxUpdate, (void *)hkFxUpdate, (void **)&oFxUpdate, "FxUpdate"}, {rva::FxDraw, (void *)hkFxDraw, (void **)&oFxDraw, "FxDraw"}, {rva::FxShape, (void *)hkFxShape, (void **)&oFxShape, "FxShape"},
         {rva::LampPoint, (void *)hkLampPoint, (void **)&oLampPoint, "LampPoint"},
         {rva::PadId, (void *)hkPadId, (void **)&oPadId, "PadId"}, {rva::PadOpen, (void *)hkPadOpen, (void **)&oPadOpen, "PadOpen"}, {rva::PadType, (void *)hkPadType, (void **)&oPadType, "PadType"},
         {rva::PadAxis, (void *)hkPadAxis, (void **)&oPadAxis, "PadAxis"}, {rva::PadButton, (void *)hkPadButton, (void **)&oPadButton, "PadButton"}, {rva::PadRumble, (void *)hkPadRumble, (void **)&oPadRumble, "PadRumble"}, {rva::PadClose, (void *)hkPadClose, (void **)&oPadClose, "PadClose"}, {rva::Draw, (void *)hkDraw, (void **)&oDraw, "Draw"}};
@@ -630,6 +637,7 @@ EXPORT int installHooks(uint8_t *base) {
 }
 static void openLog(HMODULE self) {
     char d[MAX_PATH + 80]; DWORD n = GetModuleFileNameA(self, d, MAX_PATH); char *s = n && n < MAX_PATH ? strrchr(d, '\\') : nullptr; if (!s) return;
+    strcpy(s + 1, "TangoVR_arms.dat"); strcpy(g_armFile, d);
     strcpy(s + 1, "TangoVR.ini"); strcpy(g_ini, d); strcpy(s + 1, "TangoVR_logs"); CreateDirectoryA(d, nullptr);
     SYSTEMTIME t; GetLocalTime(&t); sprintf(s + 13, "\\%s_%04d%02d%02d_%02d%02d%02d.log", BUILD_NAME, t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond);
     g_log = CreateFileA(d, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
